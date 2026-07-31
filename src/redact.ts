@@ -4,9 +4,12 @@ const DISCORD_MENTION = /<@!?\d+>/g;
 const DISCORD_ID = /\b\d{17,20}\b/g;
 
 export function redactPII(text: string): string {
+  // Order matters: mentions and bare snowflake IDs are matched before the
+  // broad PHONE pattern, which would otherwise consume their digits and
+  // mangle the output (<@[PHONE]>, or an ID mislabeled as [PHONE]).
   return text
-    .replace(EMAIL, '[EMAIL]')
-    .replace(PHONE, '[PHONE]')
     .replace(DISCORD_MENTION, '[USER]')
-    .replace(DISCORD_ID, '[ID]');
+    .replace(EMAIL, '[EMAIL]')
+    .replace(DISCORD_ID, '[ID]')
+    .replace(PHONE, '[PHONE]');
 }
